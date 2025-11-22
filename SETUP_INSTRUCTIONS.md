@@ -29,7 +29,7 @@ Create a local environment file `src/environments/environment.local.ts` with you
 ```typescript
 export const environment = {
   production: false,
-  groqApiKey: 'gsk_xxxxxxxxxxxxxxxxxxxxxxxxx',
+  groqApiKey: "gsk_xxxxxxxxxxxxxxxxxxxxxxxxx",
 };
 ```
 
