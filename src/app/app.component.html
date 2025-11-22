@@ -1,0 +1,119 @@
+<div class="flex flex-col h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900">
+  <!-- Header -->
+  <header class="bg-gray-800 border-b border-gray-700 shadow-lg">
+    <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z">
+            </path>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-bold text-white">{{ title }}</h1>
+      </div>
+      <button (click)="clearChat()"
+        class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors duration-200 flex items-center space-x-2 shadow-md"
+        [disabled]="messages.length === 0" [class.opacity-50]="messages.length === 0"
+        [class.cursor-not-allowed]="messages.length === 0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+          </path>
+        </svg>
+        <span>Clear Chat</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Messages Container -->
+  <div #messagesContainer class="flex-1 overflow-y-auto px-4 py-6 space-y-4">
+    <div class="container mx-auto max-w-4xl">
+      <!-- Welcome Message -->
+      <div *ngIf="messages.length === 0" class="text-center py-20">
+        <div
+          class="w-20 h-20 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-6">
+          <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z">
+            </path>
+          </svg>
+        </div>
+        <h2 class="text-3xl font-bold text-white mb-3">Welcome to AI Chatbot</h2>
+        <p class="text-gray-400 text-lg">Start a conversation by typing a message below</p>
+      </div>
+
+      <!-- Messages -->
+      <div *ngFor="let message of messages" class="flex mb-4" [class.justify-end]="message.role === 'user'">
+        <div class="max-w-[80%] min-w-0">
+          <!-- User Message -->
+          <div *ngIf="message.role === 'user'"
+            class="bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-2xl px-5 py-3 shadow-lg break-words overflow-hidden">
+            <div class="whitespace-pre-wrap break-words overflow-wrap-anywhere">{{ message.content }}</div>
+            <div class="text-xs text-blue-200 mt-2">{{ message.timestamp | date:'short' }}</div>
+          </div>
+
+          <!-- Assistant Message -->
+          <div *ngIf="message.role === 'assistant'"
+            class="bg-gray-700 text-gray-100 rounded-2xl px-5 py-3 shadow-lg overflow-hidden">
+            <div class="flex items-start space-x-3 min-w-0">
+              <div
+                class="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-600 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z">
+                  </path>
+                </svg>
+              </div>
+              <div class="flex-1 min-w-0 overflow-hidden">
+                <div class="prose prose-invert max-w-none markdown-content break-words"
+                  [innerHTML]="renderMarkdown(message.content)"></div>
+                <div class="text-xs text-gray-400 mt-2">{{ message.timestamp | date:'short' }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Typing Indicator -->
+      <div *ngIf="isLoading" class="flex mb-4">
+        <div class="max-w-[80%] bg-gray-700 text-gray-100 rounded-2xl px-5 py-3 shadow-lg">
+          <div class="flex items-center space-x-3">
+            <div
+              class="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-600 rounded-full flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z">
+                </path>
+              </svg>
+            </div>
+            <div class="flex space-x-1">
+              <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+              <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+              <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input Area -->
+  <div class="bg-gray-800 border-t border-gray-700 shadow-lg">
+    <div class="container mx-auto max-w-4xl px-4 py-4">
+      <div class="flex space-x-3">
+        <textarea [(ngModel)]="currentMessage" (keypress)="onKeyPress($event)" [disabled]="isLoading"
+          placeholder="Type your message... (Press Enter to send, Shift+Enter for new line)" rows="1"
+          class="flex-1 bg-gray-700 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none disabled:opacity-50 disabled:cursor-not-allowed"></textarea>
+        <button (click)="sendMessage()" [disabled]="!currentMessage.trim() || isLoading"
+          class="px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white rounded-lg transition-all duration-200 flex items-center space-x-2 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:from-blue-600 disabled:hover:to-blue-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8">
+            </path>
+          </svg>
+          <span class="font-semibold">Send</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
